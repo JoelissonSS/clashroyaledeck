@@ -27,11 +27,16 @@ function normalizeTag(tag: string): string {
 export async function fetchPlayer(tag: string): Promise<PlayerProfile> {
   const playerTag = normalizeTag(tag);
   const encodedTag = encodeURIComponent(playerTag);
-  const token = process.env.ROYAL_API_TOKEN;
-  const url = `https://proxy.royaleapi.dev/v1/players/${encodedTag}`;
+  const token = process.env.NEXT_PUBLIC_CLASH_API_TOKEN;
+  
+  if (!token) {
+    throw new Error('NEXT_PUBLIC_CLASH_API_TOKEN não está configurada. Configure em .env.local');
+  }
+  
+  const url = `https://api.clashroyale.com/v1/players/${encodedTag}`;
 
   const response = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: { Authorization: `Bearer ${token}` },
     next: { revalidate: 60 * 15 }
   });
 
